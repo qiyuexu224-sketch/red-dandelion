@@ -67,13 +67,12 @@
     $('event-detail').innerHTML = `<div><p class="event-meta"><span>${e.date}</span><span>${e.location}</span></p><h3>${e.title}</h3><p>${e.text}</p>${places}${e.refs.length ? refs(e.refs) : '<div class="source-links"><a href="#image-CAMPUS04">展期依据：现场海报</a></div>'}</div><div class="event-actions">${actions.join('')}</div>`;
   }
 
-  // 按 OpenStreetMap 地理坐标选择区域；杨家祠和东园相关位置为近似点。
-  const mapLocations={GDP01:[23.1212122,113.2717390],GDP02:[23.132197,113.261847],GDP03:[23.1266996,113.2716497],GDP04:[32.0596349,118.7861652],GDP05:[31.2219814,121.4638157],GDP06:[23.1205818,113.2719852]};
-  const mapRegions={guangzhou:[113.254,23.115,113.281,23.137],nanjing:[118.780,32.055,118.793,32.064],shanghai:[121.458,31.217,121.470,31.226]};
-  function regionalMap(city,place){
-    const region=mapRegions[city], point=mapLocations[place] || mapLocations[D.cities.find(c=>c.id===city).defaultPlace];
-    const url='https://www.openstreetmap.org/export/embed.html?bbox='+region.join('%2C')+'&layer=mapnik&marker='+point.join('%2C');
-    return `<iframe class="regional-map" title="${city==='guangzhou'?'广州越秀':city==='nanjing'?'南京四牌楼':'上海新渔阳里'}局部地图" src="${url}" loading="lazy" referrerpolicy="no-referrer"></iframe><a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 贡献者</a>`;
+  // 地点与历史线索示意图，不表示实际地理位置。
+  function mapArtwork(city) {
+    const frame='<path class="outline" d="M25 25H575V325H25Z"/>';
+    if (city === 'guangzhou') return `<svg class="map-art" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${frame}<path class="block" d="M35 35H260V135H35Z M340 35H565V135H340Z M35 195H260V310H35Z M340 195H565V310H340Z"/><path class="garden" d="M310 182H562V310H310Z"/><path class="thread" d="M160 84 Q300 75 396 102 L396 228 Q300 240 162 252"/><path class="outline" d="M44 160H558 M300 34V310"/></svg>`;
+    if (city === 'nanjing') return `<svg class="map-art" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${frame}<path class="garden" d="M40 40H375V262H40Z"/><path class="block" d="M395 40H555V120H395Z M395 145H555V235H395Z M180 280H555V310H180Z"/><path class="outline" d="M64 220 Q256 235 350 60 M80 258H375V62"/><circle class="outline" cx="258" cy="147" r="68"/><circle class="outline" cx="258" cy="147" r="83"/><path class="thread" d="M258 147 Q330 200 455 274"/></svg>`;
+    return `<svg class="map-art" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">${frame}<path class="block" d="M40 40H240V95H40Z M360 40H560V95H360Z M40 255H240V310H40Z M360 255H560V310H360Z"/><path class="outline" d="M60 125H540 M60 222H540 M240 40V310 M360 40V310"/><path class="thread" d="M300 48V280"/><path class="block" d="M263 118H338V230H263Z"/></svg>`;
   }
   function renderMap() {
     const city = D.cities.find(c => c.id === S.city);
@@ -85,7 +84,7 @@
       button.setAttribute('aria-selected',String(active)); button.tabIndex = active ? 0 : -1;
     });
     const sublabels = {GDP01:'1922 · 团一大',GDP02:'早期活动据点',GDP03:'1920 · 成立会场',GDP04:'1923 · 团二大',GDP05:'1920 · 早期组团',GDP06:'1925 · 工运延伸'};
-    $('map-canvas').innerHTML = regionalMap(S.city,S.place);
+    $('map-canvas').innerHTML = mapArtwork(S.city) + points.map(p => `<button class="map-pin" type="button" data-pin="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${p.name}，${p.type}" aria-pressed="${S.place === p.id}" aria-controls="place-detail"><strong>${p.short}</strong><span>${sublabels[p.id]}</span></button>`).join('');
     const e = eventById(S.event);
     $('map-context').textContent = S.place ? city.note : `${e?.mapNote || ''} 可从下方旧址列表另选一个地点。`;
     $('place-list').innerHTML = points.map(p => `<button type="button" class="place-choice" data-place="${p.id}" aria-pressed="${S.place === p.id}" aria-controls="place-detail">${p.name}</button>`).join('');
